@@ -350,62 +350,86 @@ private fun RemoteFolderBrowserSheet(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.settings_browse_nas_folder), style = MaterialTheme.typography.titleLarge)
-            Text(
-                if (state.currentPath == "/") stringResource(R.string.settings_select_share) else state.currentPath,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            RemoteFolderBrowserHeader(
+                state = state,
+                onNavigateUp = onNavigateUp,
+                onUseCurrentFolder = onUseCurrentFolder,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onNavigateUp, enabled = state.currentPath != "/") {
-                    Text(stringResource(R.string.settings_up))
-                }
-                TextButton(onClick = onUseCurrentFolder, enabled = !state.isLoading && state.currentPath != "/") {
-                    Text(stringResource(R.string.settings_use_this_folder))
-                }
+            RemoteFolderBrowserContent(
+                state = state,
+                onDirectorySelected = onDirectorySelected,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RemoteFolderBrowserHeader(
+    state: RemoteBrowserState,
+    onNavigateUp: () -> Unit,
+    onUseCurrentFolder: () -> Unit,
+) {
+    Text(stringResource(R.string.settings_browse_nas_folder), style = MaterialTheme.typography.titleLarge)
+    Text(
+        if (state.currentPath == "/") stringResource(R.string.settings_select_share) else state.currentPath,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = onNavigateUp, enabled = state.currentPath != "/") {
+            Text(stringResource(R.string.settings_up))
+        }
+        TextButton(onClick = onUseCurrentFolder, enabled = !state.isLoading && state.currentPath != "/") {
+            Text(stringResource(R.string.settings_use_this_folder))
+        }
+    }
+}
+
+@Composable
+private fun RemoteFolderBrowserContent(
+    state: RemoteBrowserState,
+    onDirectorySelected: (String) -> Unit,
+) {
+    when {
+        state.isLoading -> {
+            Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
-            when {
-                state.isLoading -> {
-                    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+        }
 
-                state.errorMessage != null -> {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            state.errorMessage,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
-                }
+        state.errorMessage != null -> {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    state.errorMessage,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
 
-                else -> {
-                    if (state.directories.isEmpty()) {
-                        Text(
-                            stringResource(R.string.settings_no_folders),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp),
+        else -> {
+            if (state.directories.isEmpty()) {
+                Text(
+                    stringResource(R.string.settings_no_folders),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(state.directories, key = { it.path }) { directory ->
+                        ListItem(
+                            headlineContent = { Text(directory.name) },
+                            supportingContent = { Text(directory.path) },
+                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onDirectorySelected(directory.path) },
                         )
-                    } else {
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(state.directories, key = { it.path }) { directory ->
-                                ListItem(
-                                    headlineContent = { Text(directory.name) },
-                                    supportingContent = { Text(directory.path) },
-                                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { onDirectorySelected(directory.path) },
-                                )
-                            }
-                        }
                     }
                 }
             }
