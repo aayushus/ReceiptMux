@@ -17,7 +17,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 import org.opencv.core.Core
 import org.opencv.core.Mat
-import org.opencv.core.Size as CvSize
+import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
 
 private enum class ReceiptType { THERMAL, COLOR, LONG, STANDARD }
@@ -180,7 +180,7 @@ class BitmapReceiptProcessor @Inject constructor(
         val sharpened = Mat()
         try {
             debugLog("Color receipt: shadow removal + sharpening${if (applyClahe) " + CLAHE" else ""}")
-            Imgproc.GaussianBlur(shadowRemoved, blurred, CvSize(0.0, 0.0), 1.5)
+            Imgproc.GaussianBlur(shadowRemoved, blurred, Size(0.0, 0.0), 1.5)
             Core.addWeighted(shadowRemoved, 1.25, blurred, -0.25, 0.0, sharpened)
             val result = Bitmap.createBitmap(sharpened.width(), sharpened.height(), Bitmap.Config.ARGB_8888)
             org.opencv.android.Utils.matToBitmap(sharpened, result)
@@ -212,7 +212,7 @@ class BitmapReceiptProcessor @Inject constructor(
             }
             val cleaned = removeShadowsGray(enhanced)
             shadowFree = cleaned
-            Imgproc.GaussianBlur(cleaned, softened, CvSize(0.0, 0.0), 2.0)
+            Imgproc.GaussianBlur(cleaned, softened, Size(0.0, 0.0), 2.0)
             Core.addWeighted(cleaned, 1.4, softened, -0.4, 0.0, sharpened)
             Core.normalize(sharpened, normalized, 0.0, 255.0, Core.NORM_MINMAX)
             Imgproc.adaptiveThreshold(
@@ -248,7 +248,7 @@ class BitmapReceiptProcessor @Inject constructor(
             debugLog("Standard receipt: shadow removal + balanced threshold")
             val cleaned = removeShadowsGray(enhanced)
             shadowFree = cleaned
-            Imgproc.GaussianBlur(cleaned, softened, CvSize(0.0, 0.0), 2.0)
+            Imgproc.GaussianBlur(cleaned, softened, Size(0.0, 0.0), 2.0)
             Core.addWeighted(cleaned, 1.3, softened, -0.3, 0.0, sharpened)
             Core.normalize(sharpened, normalized, 0.0, 255.0, Core.NORM_MINMAX)
             Imgproc.adaptiveThreshold(
@@ -271,7 +271,7 @@ class BitmapReceiptProcessor @Inject constructor(
     private fun removeShadowsGray(gray: Mat): Mat {
         val dilated = Mat()
         val bg = Mat()
-        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, CvSize(27.0, 27.0))
+        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(27.0, 27.0))
         try {
             Imgproc.morphologyEx(gray, dilated, Imgproc.MORPH_CLOSE, kernel)
             // Smooth the background estimate
@@ -288,7 +288,7 @@ class BitmapReceiptProcessor @Inject constructor(
     /** Shadow removal for color images: process each channel independently. */
     private fun removeShadowsColor(source: Mat): Mat {
         val channels = ArrayList<Mat>()
-        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, CvSize(27.0, 27.0))
+        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(27.0, 27.0))
         try {
             Core.split(source, channels)
             for (i in 0 until minOf(channels.size, 3)) {
@@ -312,7 +312,7 @@ class BitmapReceiptProcessor @Inject constructor(
     }
 
     private fun applyClaheGray(gray: Mat): Mat {
-        val clahe = Imgproc.createCLAHE(3.0, CvSize(8.0, 8.0))
+        val clahe = Imgproc.createCLAHE(3.0, Size(8.0, 8.0))
         val enhanced = Mat()
         clahe.apply(gray, enhanced)
         return enhanced
@@ -329,7 +329,7 @@ class BitmapReceiptProcessor @Inject constructor(
             Imgproc.cvtColor(source, rgb, Imgproc.COLOR_RGBA2RGB)
             Imgproc.cvtColor(rgb, lab, Imgproc.COLOR_RGB2Lab)
             Core.split(lab, channels)
-            val clahe = Imgproc.createCLAHE(2.5, CvSize(8.0, 8.0))
+            val clahe = Imgproc.createCLAHE(2.5, Size(8.0, 8.0))
             clahe.apply(channels[0], channels[0]) // Apply CLAHE to L channel
             Core.merge(channels, merged)
             Imgproc.cvtColor(merged, enhancedRgb, Imgproc.COLOR_Lab2RGB)
@@ -347,8 +347,8 @@ class BitmapReceiptProcessor @Inject constructor(
         val normalized = Mat()
         val binary = Mat()
         val adaptive = Mat()
-        val closeKernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, CvSize(17.0, 17.0))
-        val openKernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, CvSize(7.0, 7.0))
+        val closeKernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(17.0, 17.0))
+        val openKernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(7.0, 7.0))
         val hierarchy = Mat()
         val contours = ArrayList<org.opencv.core.MatOfPoint>()
         try {
