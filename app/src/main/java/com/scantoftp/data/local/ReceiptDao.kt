@@ -24,6 +24,9 @@ interface ReceiptDao {
     @Query("SELECT * FROM receipts WHERE status IN ('Pending', 'Failed', 'Uploading') ORDER BY createdAt ASC")
     suspend fun getRetryable(): List<ReceiptEntity>
 
+    @Query("UPDATE receipts SET status = 'Pending', errorMessage = NULL WHERE status IN ('Failed', 'Uploading')")
+    suspend fun updateRetryableToPending()
+
     @Query("SELECT * FROM receipts WHERE status = 'Completed'")
     suspend fun getCompleted(): List<ReceiptEntity>
 
