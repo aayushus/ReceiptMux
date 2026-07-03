@@ -5,9 +5,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Brand seed (kept for reference / widgets that need a single accent).
-val TealSeed = Color(0xFF5B5BD6)
-
 /**
  * Vibrant accent palette used for gradients, stat tiles, and colorful highlights
  * across the app. These read well on both light and dark surfaces.
