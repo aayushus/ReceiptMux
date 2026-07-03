@@ -77,6 +77,23 @@ class PreviewCoordinateMapperTest {
     }
 
     @Test
+    fun `mapFrameRectToView returns zero rect when view dimensions are NaN or infinite`() {
+        val rect = Rect(0.1f, 0.2f, 0.3f, 0.4f)
+
+        // Test NaN
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, Float.NaN, 100f))
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, 100f, Float.NaN))
+
+        // Test Positive Infinity
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, Float.POSITIVE_INFINITY, 100f))
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, 100f, Float.POSITIVE_INFINITY))
+
+        // Test Negative Infinity (although the code checks for viewWidth <= 0f which covers it, still good to test)
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, Float.NEGATIVE_INFINITY, 100f))
+        assertEquals(Rect.Zero, mapFrameRectToView(rect, 100, 100, 100f, Float.NEGATIVE_INFINITY))
+    }
+
+    @Test
     fun `mapFrameRectToView maps coordinates correctly`() {
         val rect = Rect(0.1f, 0.2f, 0.5f, 0.6f)
         // frame: 100x200
