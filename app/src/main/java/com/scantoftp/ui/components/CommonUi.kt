@@ -102,7 +102,7 @@ fun ScreenHeader(
             .statusBarsPadding()
             .padding(start = if (onBack != null) 4.dp else 20.dp, end = if (trailing != null) 8.dp else 20.dp)
             .padding(top = 14.dp, bottom = 10.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
