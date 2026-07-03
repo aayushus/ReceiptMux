@@ -87,12 +87,12 @@ fun ServerEditorScreen(
     // connect and open the folder browser instead of making the user tap a button.
     // Keyed on the credentials so it re-attempts (debounced) as they finish typing,
     // and only while a destination folder hasn't been chosen yet.
-    var lastAutoConnectSignature by remember { mutableStateOf<String?>(null) }
+    var lastAutoConnectSignature by remember { mutableStateOf<Int?>(null) }
     val canConnect = profile.host.isNotBlank() &&
         profile.port in 1..65535 &&
         profile.username.isNotBlank() &&
         profile.password.isNotBlank()
-    val credentialSignature = "${profile.host}|${profile.port}|${profile.username}|${profile.password}"
+    val credentialSignature = listOf(profile.host, profile.port, profile.username, profile.password).hashCode()
     if (isSmb) {
         LaunchedEffect(loaded, canConnect, credentialSignature, profile.remoteDirectory) {
             if (loaded &&
