@@ -229,4 +229,17 @@ class AutoCaptureDeciderTest {
         assertTrue("quality should be populated", decision.quality > 0f)
         assertTrue("qualifiedFrameCount should be at least 1", decision.qualifiedFrameCount >= 1)
     }
+
+    @Test
+    fun `idealAreaScore returns 0 for zero or negative area`() {
+        val decider = AutoCaptureDecider()
+        val idealAreaScoreMethod = AutoCaptureDecider::class.java.getDeclaredMethod("idealAreaScore", Float::class.javaPrimitiveType)
+        idealAreaScoreMethod.isAccessible = true
+
+        val scoreZero = idealAreaScoreMethod.invoke(decider, 0f) as Float
+        assertTrue("0f area should score 0", scoreZero == 0f)
+
+        val scoreNegative = idealAreaScoreMethod.invoke(decider, -0.1f) as Float
+        assertTrue("-0.1f area should score 0", scoreNegative == 0f)
+    }
 }
