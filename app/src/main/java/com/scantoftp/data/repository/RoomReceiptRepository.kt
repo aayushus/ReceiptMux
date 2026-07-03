@@ -89,10 +89,14 @@ class RoomReceiptRepository @Inject constructor(
     }
 
     override suspend fun clearCompleted() {
-        dao.getCompleted().forEach { receipt ->
+        val completed = dao.getCompleted()
+        if (completed.isEmpty()) return
+
+        val ids = completed.map { it.id }
+        completed.forEach { receipt ->
             ReceiptFileCleaner.deletePaths(receipt.localPath, receipt.processedPath)
-            dao.deleteById(receipt.id)
         }
+        dao.deleteByIds(ids)
         refreshBadge()
     }
 
