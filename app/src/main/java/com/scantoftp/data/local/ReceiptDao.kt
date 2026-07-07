@@ -35,4 +35,7 @@ interface ReceiptDao {
 
     @Query("DELETE FROM receipts WHERE id = :receiptId")
     suspend fun deleteById(receiptId: Long)
+
+    @Query("DELETE FROM receipts WHERE id IN (:receiptIds)")
+    suspend fun deleteByIds(receiptIds: List<Long>)
 }
