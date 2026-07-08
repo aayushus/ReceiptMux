@@ -8,9 +8,7 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.scantoftp.ui.ScanToFtpApp
@@ -20,19 +18,19 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private var launchRoute by mutableStateOf<String?>(null)
+    private val launchRoute = mutableStateOf<String?>(null)
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        launchRoute = sanitizeRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
+        launchRoute.value = sanitizeRoute(intent?.getStringExtra(EXTRA_START_ROUTE))
         requestNotificationPermissionIfNeeded()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             ScanToFtpTheme {
-                ScanToFtpApp(launchRoute = launchRoute)
+                ScanToFtpApp(launchRoute = launchRoute.value)
             }
         }
     }
@@ -40,7 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        launchRoute = sanitizeRoute(intent.getStringExtra(EXTRA_START_ROUTE))
+        launchRoute.value = sanitizeRoute(intent.getStringExtra(EXTRA_START_ROUTE))
     }
 
     // This activity is exported (it is the LAUNCHER entry point), so the start-route
