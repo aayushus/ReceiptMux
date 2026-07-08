@@ -75,9 +75,7 @@ class RoomReceiptRepository @Inject constructor(
     }
 
     override suspend fun retryFailed() {
-        dao.getRetryable()
-            .filter { it.status == UploadStatus.Failed || it.status == UploadStatus.Uploading }
-            .forEach { dao.update(it.copy(status = UploadStatus.Pending, errorMessage = null)) }
+        dao.updateRetryableToPending()
         refreshBadge()
     }
 
