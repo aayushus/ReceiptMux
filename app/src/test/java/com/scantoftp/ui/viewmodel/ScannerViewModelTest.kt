@@ -1,7 +1,6 @@
 package com.scantoftp.ui.viewmodel
 
 import androidx.compose.ui.geometry.Rect
-import com.scantoftp.domain.model.CaptureSession
 import com.scantoftp.domain.model.FlashMode
 import com.scantoftp.domain.model.FtpSettings
 import com.scantoftp.domain.repository.CaptureSessionRepository
