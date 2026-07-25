@@ -88,4 +88,37 @@ class SettingsValidationTest {
         assertTrue(issues.contains("Remote folder is required."))
         assertFalse(invalidFtpSettings.isReadyForUpload())
     }
+
+    @Test
+    fun `FTPS protocol requires remote directory to not be blank`() {
+        val baseFtpsSettings = FtpSettings(
+            host = "ftps.example.com",
+            username = "user",
+            password = "pwd",
+            uploadProtocol = UploadProtocol.Ftps
+        )
+
+        val invalidFtpsSettings = baseFtpsSettings.copy(remoteDirectory = "")
+        val issues = invalidFtpsSettings.setupIssues()
+        assertTrue(issues.contains("Remote folder is required."))
+        assertFalse(invalidFtpsSettings.isReadyForUpload())
+    }
+
+    @Test
+    fun `blank inputs produce setup issues`() {
+        val invalidSettings = FtpSettings(
+            host = "   ",
+            port = 21,
+            username = "\t",
+            password = "\n",
+            remoteDirectory = "/receipts",
+            uploadProtocol = UploadProtocol.Ftp
+        )
+        val issues = invalidSettings.setupIssues()
+
+        assertTrue(issues.contains("Host is required."))
+        assertTrue(issues.contains("Username is required."))
+        assertTrue(issues.contains("Password is required."))
+        assertFalse(invalidSettings.isReadyForUpload())
+    }
 }
