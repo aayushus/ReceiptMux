@@ -42,8 +42,19 @@ fun AccelerometerStillnessMonitor(
                     if (samples.size > 24) samples.removeFirst()
                     if (samples.size < 8) return
 
-                    val mean = samples.average().toFloat()
-                    val variance = samples.map { delta -> (delta - mean) * (delta - mean) }.average().toFloat()
+                    var sum = 0f
+                    for (sample in samples) {
+                        sum += sample
+                    }
+                    val mean = sum / samples.size
+
+                    var varianceSum = 0f
+                    for (sample in samples) {
+                        val diff = sample - mean
+                        varianceSum += diff * diff
+                    }
+                    val variance = varianceSum / samples.size
+
                     callback.value(variance < 0.12f && mean < 0.65f)
                 }
 
