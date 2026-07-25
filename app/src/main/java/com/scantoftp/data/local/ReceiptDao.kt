@@ -18,6 +18,9 @@ interface ReceiptDao {
     @Update
     suspend fun update(entity: ReceiptEntity)
 
+    @Update
+    suspend fun updateAll(entities: List<ReceiptEntity>)
+
     @Query("SELECT * FROM receipts WHERE id = :receiptId")
     suspend fun getById(receiptId: Long): ReceiptEntity?
 
