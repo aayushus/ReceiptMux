@@ -476,6 +476,44 @@ private fun androidx.compose.foundation.layout.ColumnScope.EmptyState(isFiltered
 }
 
 @Composable
+private fun GalleryItem(receipt: ScannedReceipt, onClick: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        onClick = onClick,
+    ) {
+        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val bitmap = remember(receipt.processedPath) {
+                ReceiptBitmapLoader.decodeSampledBitmap(
+                    path = receipt.processedPath,
+                    requestedWidth = 512,
+                    requestedHeight = 512,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .size(140.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = receipt.fileName,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+            Text(receipt.fileName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            StatusPill(status = receipt.status)
+        }
+    }
+}
+
+@Composable
 private fun GallerySheet(receipts: List<ScannedReceipt>, onOpenReceipt: (Long) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.queue_all_receipts), style = MaterialTheme.typography.titleLarge)
@@ -489,41 +527,10 @@ private fun GallerySheet(receipts: List<ScannedReceipt>, onOpenReceipt: (Long) -
                 .heightIn(min = 240.dp),
         ) {
             items(receipts.size) { index ->
-                val receipt = receipts[index]
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    onClick = { onOpenReceipt(receipt.id) },
-                ) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val bitmap = remember(receipt.processedPath) {
-                            ReceiptBitmapLoader.decodeSampledBitmap(
-                                path = receipt.processedPath,
-                                requestedWidth = 512,
-                                requestedHeight = 512,
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .size(140.dp)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (bitmap != null) {
-                                Image(
-                                    bitmap = bitmap.asImageBitmap(),
-                                    contentDescription = receipt.fileName,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop,
-                                )
-                            }
-                        }
-                        Text(receipt.fileName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        StatusPill(status = receipt.status)
-                    }
-                }
+                GalleryItem(
+                    receipt = receipts[index],
+                    onClick = { onOpenReceipt(receipts[index].id) },
+                )
             }
         }
     }
