@@ -2,7 +2,6 @@ package com.scantoftp.security
 
 import com.scantoftp.util.FtpPathNormalizer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PathNormalizerSecurityTest {
