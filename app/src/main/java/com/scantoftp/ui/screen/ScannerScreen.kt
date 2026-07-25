@@ -63,6 +63,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -524,45 +525,52 @@ private fun DetectionOverlay(state: ReceiptDetectionState, overlayColor: Color) 
             viewWidth = size.width,
             viewHeight = size.height,
         )
-        drawRoundRect(
-            color = overlayColor,
-            topLeft = Offset(previewRect.left, previewRect.top),
-            size = previewRect.size,
-            style = Stroke(width = 8f),
-            cornerRadius = CornerRadius(28f, 28f),
-        )
+        drawBoundingBox(previewRect, overlayColor)
+        drawCorners(previewRect, overlayColor)
+    }
+}
 
-        val cornerLength = minOf(previewRect.width, previewRect.height) * 0.12f
-        val strokeWidth = 10f
-        val corners = listOf(
-            Offset(previewRect.left, previewRect.top) to listOf(
-                Offset(previewRect.left + cornerLength, previewRect.top),
-                Offset(previewRect.left, previewRect.top + cornerLength),
-            ),
-            Offset(previewRect.right, previewRect.top) to listOf(
-                Offset(previewRect.right - cornerLength, previewRect.top),
-                Offset(previewRect.right, previewRect.top + cornerLength),
-            ),
-            Offset(previewRect.right, previewRect.bottom) to listOf(
-                Offset(previewRect.right - cornerLength, previewRect.bottom),
-                Offset(previewRect.right, previewRect.bottom - cornerLength),
-            ),
-            Offset(previewRect.left, previewRect.bottom) to listOf(
-                Offset(previewRect.left + cornerLength, previewRect.bottom),
-                Offset(previewRect.left, previewRect.bottom - cornerLength),
-            ),
-        )
+private fun DrawScope.drawBoundingBox(previewRect: androidx.compose.ui.geometry.Rect, overlayColor: Color) {
+    drawRoundRect(
+        color = overlayColor,
+        topLeft = Offset(previewRect.left, previewRect.top),
+        size = previewRect.size,
+        style = Stroke(width = 8f),
+        cornerRadius = CornerRadius(28f, 28f),
+    )
+}
 
-        corners.forEach { (origin, targets) ->
-            targets.forEach { target ->
-                drawLine(
-                    color = overlayColor,
-                    start = origin,
-                    end = target,
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
+private fun DrawScope.drawCorners(previewRect: androidx.compose.ui.geometry.Rect, overlayColor: Color) {
+    val cornerLength = minOf(previewRect.width, previewRect.height) * 0.12f
+    val strokeWidth = 10f
+    val corners = listOf(
+        Offset(previewRect.left, previewRect.top) to listOf(
+            Offset(previewRect.left + cornerLength, previewRect.top),
+            Offset(previewRect.left, previewRect.top + cornerLength),
+        ),
+        Offset(previewRect.right, previewRect.top) to listOf(
+            Offset(previewRect.right - cornerLength, previewRect.top),
+            Offset(previewRect.right, previewRect.top + cornerLength),
+        ),
+        Offset(previewRect.right, previewRect.bottom) to listOf(
+            Offset(previewRect.right - cornerLength, previewRect.bottom),
+            Offset(previewRect.right, previewRect.bottom - cornerLength),
+        ),
+        Offset(previewRect.left, previewRect.bottom) to listOf(
+            Offset(previewRect.left + cornerLength, previewRect.bottom),
+            Offset(previewRect.left, previewRect.bottom - cornerLength),
+        ),
+    )
+
+    corners.forEach { (origin, targets) ->
+        targets.forEach { target ->
+            drawLine(
+                color = overlayColor,
+                start = origin,
+                end = target,
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round,
+            )
         }
     }
 }
