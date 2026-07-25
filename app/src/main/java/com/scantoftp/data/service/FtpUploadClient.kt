@@ -54,7 +54,13 @@ class FtpUploadClient @Inject constructor() : UploadClient {
     }
 
     private fun createClient(settings: FtpSettings): FTPClient {
-        return if (settings.uploadProtocol == UploadProtocol.Ftps || settings.useFtps) FTPSClient(false) else FTPClient()
+        return if (settings.uploadProtocol == UploadProtocol.Ftps || settings.useFtps) {
+            FTPSClient(false).apply {
+                isEndpointCheckingEnabled = true
+            }
+        } else {
+            FTPClient()
+        }
     }
 
     private fun validateSettings(settings: FtpSettings) {
