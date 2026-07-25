@@ -1,0 +1,1 @@
+Baseline - Time to clear completed: 89 ms
