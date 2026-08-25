@@ -71,12 +71,20 @@ object OpenCvReceiptToolkit {
             }
         } else {
             for (y in 0 until height) {
-                val rowStart = y * rowStride
-                val dstRow = y * width
-                for (x in 0 until width) {
-                    val sourceIndex = rowStart + (x * pixelStride)
-                    if (sourceIndex < bytes.size) {
-                        grayscaleBytes[dstRow + x] = bytes[sourceIndex]
+                var sourceIndex = y * rowStride
+                if (sourceIndex >= bytes.size) break
+                var dstIndex = y * width
+                val endDst = dstIndex + width
+
+                if (sourceIndex + (width - 1) * pixelStride < bytes.size) {
+                    while (dstIndex < endDst) {
+                        grayscaleBytes[dstIndex++] = bytes[sourceIndex]
+                        sourceIndex += pixelStride
+                    }
+                } else {
+                    while (dstIndex < endDst && sourceIndex < bytes.size) {
+                        grayscaleBytes[dstIndex++] = bytes[sourceIndex]
+                        sourceIndex += pixelStride
                     }
                 }
             }
