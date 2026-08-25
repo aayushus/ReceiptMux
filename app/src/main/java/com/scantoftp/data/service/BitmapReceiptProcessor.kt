@@ -36,18 +36,15 @@ class BitmapReceiptProcessor @Inject constructor(
         val quad = OpenCvReceiptToolkit.detectFromBitmap(rotated)
         val flattened = when {
             quad != null && quad.confidence >= 0.65f -> {
-                debugLog("Using perspective warp confidence=${quad.confidence}")
                 OpenCvReceiptToolkit.warpReceipt(rotated, quad)
             }
             quad != null -> {
-                debugLog("Using bounding-box crop confidence=${quad.confidence}")
                 cropToBoundingBox(rotated, quad.boundingBox)
             }
             else -> rotated
         }
         val firstPassConfidence = quad?.confidence ?: 0f
         val receiptType = classifyReceipt(flattened)
-        debugLog("Receipt classified as $receiptType")
 
         val portrait = when (receiptType) {
             ReceiptType.LONG -> flattened // Long receipts: don't force portrait
@@ -72,9 +69,6 @@ class BitmapReceiptProcessor @Inject constructor(
         mats.forEach { mat -> mat?.let { runCatching { it.release() } } }
     }
 
-    private fun debugLog(message: String) {
-        if (BuildConfig.DEBUG) Log.d("ReceiptMuxScanner", message)
-    }
 
     private fun classifyReceipt(bitmap: Bitmap): ReceiptType {
         val aspectRatio = maxOf(bitmap.width, bitmap.height).toFloat() /
@@ -129,23 +123,19 @@ class BitmapReceiptProcessor @Inject constructor(
 
     private fun tightenCropAfterWarp(bitmap: Bitmap, firstPassConfidence: Float): Bitmap {
         if (firstPassConfidence >= 0.80f) {
-            debugLog("Skipping second-pass: first-pass confidence=${firstPassConfidence}")
             return bitmap
         }
         val refinedDetection = OpenCvReceiptToolkit.detectFromBitmap(bitmap) ?: return bitmap
         val boxArea = refinedDetection.boundingBox.width * refinedDetection.boundingBox.height
         if (refinedDetection.confidence < 0.40f || boxArea < 0.25f || boxArea > 0.93f) {
-            debugLog("Skipping second-pass: confidence=${refinedDetection.confidence} area=$boxArea")
             return bitmap
         }
 
         return when {
             refinedDetection.confidence >= 0.58f || boxArea < 0.86f -> {
-                debugLog("Tightening crop with second-pass warp confidence=${refinedDetection.confidence} area=$boxArea")
                 OpenCvReceiptToolkit.warpReceipt(bitmap, refinedDetection)
             }
             else -> {
-                debugLog("Tightening crop with second-pass bounding box confidence=${refinedDetection.confidence} area=$boxArea")
                 cropToBoundingBox(bitmap, refinedDetection.boundingBox)
             }
         }
@@ -179,7 +169,6 @@ class BitmapReceiptProcessor @Inject constructor(
         val blurred = Mat()
         val sharpened = Mat()
         try {
-            debugLog("Color receipt: shadow removal + sharpening${if (applyClahe) " + CLAHE" else ""}")
             Imgproc.GaussianBlur(shadowRemoved, blurred, CvSize(0.0, 0.0), 1.5)
             Core.addWeighted(shadowRemoved, 1.25, blurred, -0.25, 0.0, sharpened)
             val result = Bitmap.createBitmap(sharpened.width(), sharpened.height(), Bitmap.Config.ARGB_8888)
@@ -204,10 +193,8 @@ class BitmapReceiptProcessor @Inject constructor(
         try {
             Imgproc.cvtColor(source, gray, Imgproc.COLOR_RGBA2GRAY)
             enhanced = if (applyClahe) {
-                debugLog("Thermal receipt: shadow removal + strong threshold + CLAHE")
                 applyClaheGray(gray)
             } else {
-                debugLog("Thermal receipt: shadow removal + strong threshold")
                 gray
             }
             val cleaned = removeShadowsGray(enhanced)
@@ -245,7 +232,6 @@ class BitmapReceiptProcessor @Inject constructor(
         try {
             Imgproc.cvtColor(source, gray, Imgproc.COLOR_RGBA2GRAY)
             enhanced = if (applyClahe) applyClaheGray(gray) else gray
-            debugLog("Standard receipt: shadow removal + balanced threshold")
             val cleaned = removeShadowsGray(enhanced)
             shadowFree = cleaned
             Imgproc.GaussianBlur(cleaned, softened, CvSize(0.0, 0.0), 2.0)
@@ -426,7 +412,6 @@ class BitmapReceiptProcessor @Inject constructor(
             val croppedArea = (right - left).toLong() * (bottom - top).toLong()
             val originalArea = bitmap.width.toLong() * bitmap.height.toLong()
             if (croppedArea < originalArea * 0.82) {
-                debugLog("Margin trim would remove too much (${(croppedArea * 100 / originalArea)}%), skipping")
                 return bitmap
             }
             return Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
