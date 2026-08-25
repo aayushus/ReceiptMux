@@ -63,10 +63,14 @@ object OpenCvReceiptToolkit {
         val grayscaleBytes = ByteArray(width * height)
         if (pixelStride == 1) {
             // Fast path (e.g. YUV_420_888 luma plane): copy each row in bulk.
-            for (y in 0 until height) {
-                val rowStart = y * rowStride
-                if (rowStart + width <= bytes.size) {
-                    System.arraycopy(bytes, rowStart, grayscaleBytes, y * width, width)
+            if (rowStride == width && bytes.size >= width * height) {
+                System.arraycopy(bytes, 0, grayscaleBytes, 0, width * height)
+            } else {
+                for (y in 0 until height) {
+                    val rowStart = y * rowStride
+                    if (rowStart + width <= bytes.size) {
+                        System.arraycopy(bytes, rowStart, grayscaleBytes, y * width, width)
+                    }
                 }
             }
         } else {
