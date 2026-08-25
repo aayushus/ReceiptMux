@@ -1,6 +1,7 @@
 package com.scantoftp.ui.camera
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.scantoftp.BuildConfig
@@ -167,29 +168,33 @@ class ReceiptFrameAnalyzer(
         maxAnalyzeNanosSinceTimingLog = 0L
     }
 
-    private fun calculateIntersectionOverUnion(
-        first: androidx.compose.ui.geometry.Rect,
-        second: androidx.compose.ui.geometry.Rect,
-    ): Float {
-        val left = maxOf(first.left, second.left)
-        val top = maxOf(first.top, second.top)
-        val right = minOf(first.right, second.right)
-        val bottom = minOf(first.bottom, second.bottom)
-        if (right <= left || bottom <= top) return 0f
+    companion object {
+        @VisibleForTesting
+        internal fun calculateIntersectionOverUnion(
+            first: androidx.compose.ui.geometry.Rect,
+            second: androidx.compose.ui.geometry.Rect,
+        ): Float {
+            val left = maxOf(first.left, second.left)
+            val top = maxOf(first.top, second.top)
+            val right = minOf(first.right, second.right)
+            val bottom = minOf(first.bottom, second.bottom)
+            if (right <= left || bottom <= top) return 0f
 
-        val intersection = (right - left) * (bottom - top)
-        val union = first.width * first.height + second.width * second.height - intersection
-        return if (union <= 0f) 0f else intersection / union
-    }
+            val intersection = (right - left) * (bottom - top)
+            val union = first.width * first.height + second.width * second.height - intersection
+            return if (union <= 0f) 0f else intersection / union
+        }
 
-    private fun centerShift(
-        first: androidx.compose.ui.geometry.Rect,
-        second: androidx.compose.ui.geometry.Rect,
-    ): Float {
-        val firstCenterX = (first.left + first.right) / 2f
-        val firstCenterY = (first.top + first.bottom) / 2f
-        val secondCenterX = (second.left + second.right) / 2f
-        val secondCenterY = (second.top + second.bottom) / 2f
-        return kotlin.math.abs(firstCenterX - secondCenterX) + kotlin.math.abs(firstCenterY - secondCenterY)
+        @VisibleForTesting
+        internal fun centerShift(
+            first: androidx.compose.ui.geometry.Rect,
+            second: androidx.compose.ui.geometry.Rect,
+        ): Float {
+            val firstCenterX = (first.left + first.right) / 2f
+            val firstCenterY = (first.top + first.bottom) / 2f
+            val secondCenterX = (second.left + second.right) / 2f
+            val secondCenterY = (second.top + second.bottom) / 2f
+            return kotlin.math.abs(firstCenterX - secondCenterX) + kotlin.math.abs(firstCenterY - secondCenterY)
+        }
     }
 }
