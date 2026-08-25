@@ -12,7 +12,6 @@ class ReceiptFrameAnalyzer(
     private var previousLuminance = -1.0
     private var previousFocusScore = -1.0
     private var previousBoundingBox: androidx.compose.ui.geometry.Rect? = null
-    private var lastDebugLogAtMillis = 0L
     private var previousDetected = false
     private val detectionHistory = ArrayDeque<Boolean>()
 
@@ -93,15 +92,6 @@ class ReceiptFrameAnalyzer(
             val geometrySkew = detection?.orderedCorners?.let {
                 OpenCvReceiptToolkit.maxCornerSkew(it)
             } ?: 0f
-
-            val now = System.currentTimeMillis()
-            if (BuildConfig.DEBUG && now - lastDebugLogAtMillis >= 1200L && (detected || confidence > 0.18f)) {
-                lastDebugLogAtMillis = now
-                Log.d(
-                    "ReceiptMuxScanner",
-                    "Analyzer detected=$detected raw=$rawDetected conf=${"%.2f".format(confidence)} area=${"%.2f".format(boxArea)} focus=${"%.0f".format(focusScore)} exposure=${"%.0f".format(luminance)} center=${"%.2f".format(centeredness)} stable=${"%.2f".format(stabilityScore)} history=${detectionHistory.count { it }}/${detectionHistory.size}",
-                )
-            }
 
             onResult(
                 FrameAnalysisResult(
