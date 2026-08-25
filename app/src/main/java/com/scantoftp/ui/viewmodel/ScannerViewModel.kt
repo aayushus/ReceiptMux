@@ -121,14 +121,6 @@ class ScannerViewModel @Inject constructor(
             errorMessage = _detectionState.value.errorMessage,
         )
 
-        if (BuildConfig.DEBUG && now - lastDiagnosticLogAtMillis >= 1200L && (result.receiptDetected || progress > 0f)) {
-            lastDiagnosticLogAtMillis = now
-            Log.d(
-                "ReceiptMuxScanner",
-                "AutoGate detected=${result.receiptDetected} stable=${result.stable} focus=${result.focusLocked} exposure=${result.exposureStable} motionStill=$motionStill conf=${"%.2f".format(result.detectionConfidence)} area=${"%.2f".format(result.boxArea)} quality=${"%.2f".format(decision.quality)} qualified=${decision.qualifiedFrameCount} progress=${"%.2f".format(progress)}",
-            )
-        }
-
         if (decision.shouldTrigger) {
             if (BuildConfig.DEBUG) Log.d("ReceiptMuxScanner", "Auto-capture triggered")
             requestCapture(autoTriggered = true)
